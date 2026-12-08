@@ -34,7 +34,7 @@
   <p class="sub">24 hours in 24 seconds · KAIST, 1 February 2026</p>
   <div class="frame">
     <video id="film" src="living-light.mp4" poster="poster.jpg"
-           autoplay muted loop playsinline controls preload="auto"></video>
+           autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
     <button id="sound" type="button">🔊 Tap for sound</button>
   </div>
   <footer>
@@ -44,8 +44,12 @@
 <script>
   const v = document.getElementById('film');
   const b = document.getElementById('sound');
-  b.addEventListener('click', () => { v.muted = false; v.play(); b.hidden = true; });
-  v.addEventListener('volumechange', () => { b.hidden = !v.muted; });
+  const unmute = () => { v.muted = false; v.play(); b.hidden = true; };
+  b.addEventListener('click', unmute);
+  v.addEventListener('click', unmute);
+  // keep it playing forever, even if the browser pauses it
+  v.addEventListener('pause', () => v.play());
+  v.addEventListener('ended', () => { v.currentTime = 0; v.play(); });
 </script>
 </body>
 </html>
