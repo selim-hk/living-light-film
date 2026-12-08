@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0d14">
 <title>Love It</title>
 <meta property="og:title" content="Love It">
 <meta property="og:description" content="24 hours in 24 seconds">
-<meta property="og:image" content="poster.jpg">
+<meta property="og:image" content="https://selim-hk.github.io/living-light-film/poster.jpg">
+<meta property="og:url" content="https://selim-hk.github.io/living-light-film/">
+<meta property="og:type" content="website">
 <style>
   :root { color-scheme: dark; --gold: #d9a84e; --ink: #efe7d6; --bg: #0e0d14; }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; }
+  .narrow { display: none; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }
   body {
     min-height: 100vh; display: flex; flex-direction: column; align-items: center;
@@ -81,12 +86,22 @@
   footer { font: 13px/1.6 system-ui, sans-serif; opacity: .65; text-align: center; }
 
   @media (max-width: 820px) {
-    .view.on { flex-direction: column; }
+    body { justify-content: flex-start; gap: 16px;
+           padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); }
+    .view.on { flex-direction: column; gap: 18px; }
     #v1 .frame, #v2 .pair { width: 100%; }
-    #v2 .pair { grid-template-columns: 1fr; gap: 14px; }
-    #v2 .card { max-width: 420px; justify-self: center; }
-    .arrow { transform: rotate(90deg); }
+    video { border-radius: 8px; box-shadow: 0 12px 34px rgba(0,0,0,.6); }
+    /* film first on phones, then the sketch card */
+    #v2 .pair { grid-template-columns: 1fr; gap: 16px; }
+    #v2 .pair .frame { order: 1; }
+    #v2 .card { order: 2; width: 100%; max-width: 420px; justify-self: center; }
+    .arrow { display: none; }
     #v2 .nav { order: 2; }
+    .nav { flex-direction: row; gap: 12px; }
+    .nav .dot { width: 52px; height: 52px; }
+    .nav .lbl { max-width: none; }
+    .pp { width: 40px; height: 40px; top: 10px; right: 10px; }
+    .wide { display: none; } .narrow { display: inline; }
   }
 </style>
 </head>
@@ -99,8 +114,8 @@
   <!-- view 1: the chapel film -->
   <section class="view on" id="v1">
     <div class="frame">
-      <video id="film1" src="living-light.mp4" poster="poster.jpg"
-             loop playsinline preload="auto" disablepictureinpicture></video>
+      <video id="film1" data-src="living-light.mp4" data-src-phone="living-light-720.mp4" poster="poster.jpg"
+             autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
       <button class="pp" type="button" data-for="film1" aria-label="Pause"><svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="8.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 1.8v10.4a.6.6 0 0 0 .9.5l8-5.2a.6.6 0 0 0 0-1L4.9 1.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg></button>
     </div>
     <button class="nav" id="next" type="button" aria-label="Show the film made from a sketch">
@@ -123,12 +138,12 @@
           <span class="chip">SDXL</span>
         </div>
         <figcaption class="claim">One marker drawing on a whiteboard. Nothing else.<br>
-          <b>The film beside it was generated from this sketch alone.</b></figcaption>
+          <b>The film <span class="wide">beside it</span><span class="narrow">above</span> was generated from this sketch alone.</b></figcaption>
       </figure>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="frame">
-        <video id="film2" src="kaist-sketch.mp4" poster="kaist-poster.jpg"
-               muted loop playsinline preload="metadata" disablepictureinpicture></video>
+        <video id="film2" data-src="kaist-sketch.mp4" data-src-phone="kaist-sketch-720.mp4" poster="kaist-poster.jpg"
+               muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video>
       <button class="pp" type="button" data-for="film2" aria-label="Pause"><svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="8.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 1.8v10.4a.6.6 0 0 0 .9.5l8-5.2a.6.6 0 0 0 0-1L4.9 1.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg></button>
       </div>
     </div>
@@ -145,6 +160,11 @@
   const sub = document.getElementById('sub');
   let active = v1;
 
+  // phones get the light 720p files, everything else the full-quality ones
+  const phone = Math.min(screen.width, screen.height) <= 600 ||
+                (navigator.connection && navigator.connection.saveData);
+  for (const v of [v1, v2]) v.src = phone ? v.dataset.srcPhone : v.dataset.src;
+
   // keep the visible film looping forever
   const userPaused = new Set();
   for (const v of [v1, v2]) {
@@ -153,15 +173,24 @@
   }
 
   // sound always on: try to start with sound; if the browser blocks that,
-  // start muted and switch the sound on at the first click, tap or key press
+  // play muted and switch the sound on at the first tap, click or key press
+  const gestures = ['click', 'touchend', 'pointerup', 'keydown'];
+  const startMuted = () => { v1.muted = true; if (active === v1) v1.play().catch(() => {}); };
   v1.muted = false;
-  v1.play().catch(() => { v1.muted = true; v1.play().catch(() => {}); });
+  v1.play().catch(startMuted);
+  let soundDone = false;
   const soundOn = () => {
+    if (soundDone) return;
     v1.muted = false; v1.volume = 1;
-    if (active === v1) v1.play().catch(() => {});
-    ['pointerdown', 'keydown', 'touchstart'].forEach(t => document.removeEventListener(t, soundOn, true));
+    if (active !== v1) { soundDone = true; return; }
+    v1.play().then(() => { soundDone = true; }).catch(startMuted);
   };
-  ['pointerdown', 'keydown', 'touchstart'].forEach(t => document.addEventListener(t, soundOn, true));
+  gestures.forEach(t => document.addEventListener(t, soundOn, true));
+
+  // phones pause videos when the tab is hidden; resume when it comes back
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !userPaused.has(active)) active.play().catch(() => {});
+  });
 
   // small pause / play buttons
   document.querySelectorAll('.pp').forEach(b => {
