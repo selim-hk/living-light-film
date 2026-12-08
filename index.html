@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Light · 24 hours in 24 seconds</title>
+<meta property="og:title" content="Living Light · 24 hours in 24 seconds">
+<meta property="og:description" content="A stained-glass window painted by SDXL, lit by the real sun and moon over KAIST on 1 February 2026.">
+<meta property="og:image" content="poster.jpg">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; padding: 24px;
+    background: #0e0d14; color: #efe7d6;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  h1 { margin: 0; font-weight: 400; font-size: clamp(28px, 5vw, 48px); letter-spacing: .5px; }
+  .sub { margin: 0; font-style: italic; opacity: .8; font-size: clamp(15px, 2.2vw, 19px); text-align: center; }
+  .frame { width: min(1200px, 100%); position: relative; }
+  video { width: 100%; display: block; border-radius: 10px; background: #000;
+          box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #sound {
+    position: absolute; right: 14px; top: 14px; padding: 8px 14px; border: 0; border-radius: 999px;
+    background: rgba(0,0,0,.6); color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer;
+  }
+  #sound[hidden] { display: none; }
+  footer { font: 13px/1.6 system-ui, sans-serif; opacity: .65; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>Living Light</h1>
+  <p class="sub">24 hours in 24 seconds · KAIST, 1 February 2026</p>
+  <div class="frame">
+    <video id="film" src="living-light.mp4" poster="poster.jpg"
+           autoplay muted loop playsinline controls preload="auto"></video>
+    <button id="sound" type="button">🔊 Tap for sound</button>
+  </div>
+  <footer>
+    Rinat Amankos · Mariyam Kemelbay · Selim Halykov · Team 06 · KAIST AIC313 CreativeGen<br>
+    Music: "Gregorian Chant" by Kevin MacLeod (incompetech.com), CC BY 3.0
+  </footer>
+<script>
+  const v = document.getElementById('film');
+  const b = document.getElementById('sound');
+  b.addEventListener('click', () => { v.muted = false; v.play(); b.hidden = true; });
+  v.addEventListener('volumechange', () => { b.hidden = !v.muted; });
+</script>
+</body>
+</html>
