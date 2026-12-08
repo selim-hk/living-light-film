@@ -200,7 +200,7 @@
     sub.textContent = toSketch
       ? 'From one whiteboard sketch'
       : '24 hours in 24 seconds';
-    history.replaceState(null, '', toSketch ? '#sketch' : location.pathname);
+    window.scrollTo(0, 0);
   }
   document.getElementById('next').addEventListener('click', e => { e.currentTarget.blur(); show(2); });
   document.getElementById('back').addEventListener('click', e => { e.currentTarget.blur(); show(1); });
@@ -213,7 +213,6 @@
     }
   });
   document.addEventListener('keyup', e => { if (e.code === 'Space' || e.key === ' ') e.preventDefault(); });
-  if (location.hash === '#sketch') show(2);
 </script>
 </body>
 </html>
