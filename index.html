@@ -65,6 +65,19 @@
   .claim b { font-style: normal; color: var(--gold); font-weight: 400; }
   .arrow { text-align: center; color: var(--gold); font: 300 34px system-ui, sans-serif; opacity: .8; }
 
+  .pp {
+    position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0;
+    display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff;
+    background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.28);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    opacity: .7; transition: opacity .2s, transform .2s;
+  }
+  .pp:hover, .pp:focus-visible { opacity: 1; transform: scale(1.06); }
+  .pp svg { display: block; }
+  .pp .i-play { display: none; margin-left: 2px; }
+  .pp.paused .i-play { display: block; }
+  .pp.paused .i-pause { display: none; }
+
   footer { font: 13px/1.6 system-ui, sans-serif; opacity: .65; text-align: center; }
 
   @media (max-width: 820px) {
@@ -88,6 +101,7 @@
     <div class="frame">
       <video id="film1" src="living-light.mp4" poster="poster.jpg"
              loop playsinline preload="auto" disablepictureinpicture></video>
+      <button class="pp" type="button" data-for="film1" aria-label="Pause"><svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="8.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 1.8v10.4a.6.6 0 0 0 .9.5l8-5.2a.6.6 0 0 0 0-1L4.9 1.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg></button>
     </div>
     <button class="nav" id="next" type="button" aria-label="Show the film made from a sketch">
       <span class="dot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5l7 7-7 7"/></svg></span><span class="lbl">From a sketch</span>
@@ -115,6 +129,7 @@
       <div class="frame">
         <video id="film2" src="kaist-sketch.mp4" poster="kaist-poster.jpg"
                muted loop playsinline preload="metadata" disablepictureinpicture></video>
+      <button class="pp" type="button" data-for="film2" aria-label="Pause"><svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="8.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 1.8v10.4a.6.6 0 0 0 .9.5l8-5.2a.6.6 0 0 0 0-1L4.9 1.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg></button>
       </div>
     </div>
   </section>
@@ -131,8 +146,9 @@
   let active = v1;
 
   // keep the visible film looping forever
+  const userPaused = new Set();
   for (const v of [v1, v2]) {
-    v.addEventListener('pause', () => { if (v === active) v.play().catch(() => {}); });
+    v.addEventListener('pause', () => { if (v === active && !userPaused.has(v)) v.play().catch(() => {}); });
     v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(() => {}); });
   }
 
@@ -147,6 +163,23 @@
   };
   ['pointerdown', 'keydown', 'touchstart'].forEach(t => document.addEventListener(t, soundOn, true));
 
+  // small pause / play buttons
+  document.querySelectorAll('.pp').forEach(b => {
+    const v = document.getElementById(b.dataset.for);
+    const sync = () => {
+      const p = userPaused.has(v);
+      b.classList.toggle('paused', p);
+      b.setAttribute('aria-label', p ? 'Play' : 'Pause');
+    };
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (userPaused.has(v)) { userPaused.delete(v); v.play().catch(() => {}); }
+      else { userPaused.add(v); v.pause(); }
+      sync();
+    });
+    v._ppSync = sync;
+  });
+
   function show(n) {
     const toSketch = n === 2;
     s1.classList.toggle('on', !toSketch);
@@ -154,6 +187,7 @@
     active = toSketch ? v2 : v1;
     const other = toSketch ? v1 : v2;
     other.pause();
+    userPaused.delete(active); active._ppSync();
     active.play().catch(() => {});
     sub.textContent = toSketch
       ? 'From one whiteboard sketch'
