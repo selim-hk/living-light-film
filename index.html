@@ -29,11 +29,6 @@
   video { width: 100%; display: block; border-radius: 10px; background: #000;
           box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 
-  #sound {
-    position: absolute; right: 14px; top: 14px; padding: 8px 14px; border: 0; border-radius: 999px;
-    background: rgba(0,0,0,.6); color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer;
-  }
-  #sound[hidden] { display: none; }
 
   .nav {
     flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -92,8 +87,7 @@
   <section class="view on" id="v1">
     <div class="frame">
       <video id="film1" src="living-light.mp4" poster="poster.jpg"
-             autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
-      <button id="sound" type="button">🔊 Tap for sound</button>
+             loop playsinline preload="auto" disablepictureinpicture></video>
     </div>
     <button class="nav" id="next" type="button" aria-label="Show the film made from a sketch">
       <span class="dot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5l7 7-7 7"/></svg></span><span class="lbl">From a sketch</span>
@@ -133,7 +127,7 @@
 <script>
   const v1 = document.getElementById('film1'), v2 = document.getElementById('film2');
   const s1 = document.getElementById('v1'), s2 = document.getElementById('v2');
-  const sub = document.getElementById('sub'), snd = document.getElementById('sound');
+  const sub = document.getElementById('sub');
   let active = v1;
 
   // keep the visible film looping forever
@@ -142,9 +136,16 @@
     v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(() => {}); });
   }
 
-  const unmute = () => { v1.muted = false; v1.play().catch(() => {}); snd.hidden = true; };
-  snd.addEventListener('click', unmute);
-  v1.addEventListener('click', unmute);
+  // sound always on: try to start with sound; if the browser blocks that,
+  // start muted and switch the sound on at the first click, tap or key press
+  v1.muted = false;
+  v1.play().catch(() => { v1.muted = true; v1.play().catch(() => {}); });
+  const soundOn = () => {
+    v1.muted = false; v1.volume = 1;
+    if (active === v1) v1.play().catch(() => {});
+    ['pointerdown', 'keydown', 'touchstart'].forEach(t => document.removeEventListener(t, soundOn, true));
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(t => document.addEventListener(t, soundOn, true));
 
   function show(n) {
     const toSketch = n === 2;
